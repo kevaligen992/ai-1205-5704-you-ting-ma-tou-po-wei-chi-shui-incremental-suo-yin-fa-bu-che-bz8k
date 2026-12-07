@@ -14,6 +14,8 @@
 - `src/marina_berth_index/berth_query_planner/`：吃水贴合度、岸电覆盖率与 BM25 设施文本的 RRF/Z-Score 融合排序、稳定 LogSumExp 校准与 NDCG/MRR 评测。
 - `src/marina_berth_index/dredge_recall_rollback/`：紧急疏浚封泊世代发布与原子撤泊回滚凭证生成。
 - `src/marina_berth_index/marina_gen_journal/`：链式世代审计流水账本与四方一致核验。
+- `src/marina_berth_index/berth_batch_eval/`：泊位批测钉住同一版泊位出成绩、系统签发可对账回执、新封泊对各船推荐的快速影响 diff、封泊版本只增编译（已发布记录禁止原地改写）与发布视图/在用版本/账本最近生效记录三方对账。
+- 兼容导入门面：`berth_batch_test`、`berth_batch_receipt`、`batch_receipt` 均为 `berth_batch_eval` 的同义导出包。
 
 ## 快速运行
 
@@ -28,7 +30,10 @@ PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v
 ```bash
 PYTHONPATH=src python3 -m marina_berth_index.cli demo
 PYTHONPATH=src python3 -m marina_berth_index.cli degraded
+PYTHONPATH=src python3 -m marina_berth_index.cli batch-demo
 ```
+
+`batch-demo` 串联：发布泊位版本 → 两组船在同一版泊位上批测 → 新封泊影响分析 → 并发发布新封泊世代（批测成绩仍钉在旧版）→ 签发并核验两份回执 → 已发布封泊记录不可改写校验 → 发布视图/在用版本/账本最近生效记录三方对账。
 
 ### 启动 HTTP API 服务
 

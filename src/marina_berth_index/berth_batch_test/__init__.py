@@ -1,0 +1,47 @@
+"""Compatibility alias package for M8 ``berth_batch_eval`` (berth batch testing)."""
+
+from ..berth_batch_eval import (
+    BatchReceiptService,
+    BatchScoreBundle,
+    BatchTestReceipt,
+    BatchTestRecord,
+    BatchTestService,
+    BatchStatus,
+    BatchTestStore,
+    BerthBatchEvalService,
+    ClosureImpactItem,
+    ClosureImpactReport,
+    ClosureVersionRecord,
+    ClosureVersionRegistry,
+    ReceiptVerification,
+    SigningDecision,
+    VersionTripartiteReport,
+    VersionTripartiteReconciler,
+    assert_published_closure_immutable,
+    build_score_digest,
+    build_version_digest,
+)
+from ..berth_batch_eval.service import BerthBatchEvalService as BerthBatchTestService
+
+__all__ = [
+    "BatchReceiptService",
+    "BatchScoreBundle",
+    "BatchTestReceipt",
+    "BatchTestRecord",
+    "BatchTestService",
+    "BatchStatus",
+    "BatchTestStore",
+    "BerthBatchEvalService",
+    "BerthBatchTestService",
+    "ClosureImpactItem",
+    "ClosureImpactReport",
+    "ClosureVersionRecord",
+    "ClosureVersionRegistry",
+    "ReceiptVerification",
+    "SigningDecision",
+    "VersionTripartiteReport",
+    "VersionTripartiteReconciler",
+    "assert_published_closure_immutable",
+    "build_score_digest",
+    "build_version_digest",
+]

@@ -26,6 +26,13 @@ ROUTE_TABLE: list[dict[str, str]] = [
     {"method": "POST", "path": "/api/v1/marina/dredge/recall", "description": "Issue emergency dredge closure recall generation"},
     {"method": "POST", "path": "/api/v1/marina/rollback", "description": "Roll back active generation pointer via CAS"},
     {"method": "POST", "path": "/api/v1/marina/reconcile", "description": "Run four-way harbor state reconciliation"},
+    {"method": "POST", "path": "/api/v1/marina/batch-test/run", "description": "Run a ship-group batch pinned to one berth version"},
+    {"method": "POST", "path": "/api/v1/marina/batch-test/sign", "description": "System gate check, post scores to ledger, issue signed receipt"},
+    {"method": "POST", "path": "/api/v1/marina/batch-test/verify", "description": "Verify a batch receipt against batch store and ledger"},
+    {"method": "GET", "path": "/api/v1/marina/batch-test/receipts", "description": "List issued batch test receipts"},
+    {"method": "POST", "path": "/api/v1/marina/batch-test/impact", "description": "Fast per-vessel recommendation impact of new closures"},
+    {"method": "POST", "path": "/api/v1/marina/closure-versions/compile", "description": "Compile an append-only immutable closure version"},
+    {"method": "POST", "path": "/api/v1/marina/batch-test/reconcile", "description": "Three-way view/pointer/ledger version reconciliation"},
 ]
 
 
@@ -118,6 +125,89 @@ class MarinaRouter:
                     window_end=int(body.get("window_end", 1764925200)),
                 )
                 return HTTPStatus.OK, res
+
+            # ---------------- M8 berth batch test receipts ----------------
+            if verb == "GET" and path in (
+                "/api/v1/marina/batch-test/receipts",
+                "/api/v1/marina/batch/receipts",
+                "/api/v1/marina/batches/receipts",
+            ):
+                return HTTPStatus.OK, {"receipts": self.engine.list_batch_receipts()}
+            if verb == "POST" and path in (
+                "/api/v1/marina/batch-test/run",
+                "/api/v1/marina/batch/run",
+                "/api/v1/marina/batches/run",
+                "/api/v1/marina/batch-test",
+            ):
+                res = self.engine.run_batch_test(
+                    raw_queries=body.get("queries", body.get("ship_queries", [])),
+                    ship_group_id=body.get("ship_group_id", body.get("group_id")),
+                    batch_id=body.get("batch_id", body.get("id")),
+                    group_id=body.get("group_id"),
+                    generation_id=body.get("generation_id", body.get("berth_generation_id")),
+                    k=int(body.get("k", 5)),
+                )
+                return HTTPStatus.OK, res
+            if verb == "POST" and path in (
+                "/api/v1/marina/batch-test/sign",
+                "/api/v1/marina/batch/sign",
+                "/api/v1/marina/batches/sign",
+                "/api/v1/marina/batch-test/receipt",
+                "/api/v1/marina/batch/receipt",
+            ):
+                res = self.engine.sign_batch_receipt(
+                    batch_id=body.get("batch_id", body.get("id")),
+                    receipt_id=body.get("receipt_id"),
+                    require_published=body.get("require_published"),
+                )
+                return HTTPStatus.OK, res
+            if verb == "POST" and path in (
+                "/api/v1/marina/batch-test/verify",
+                "/api/v1/marina/batch/verify",
+                "/api/v1/marina/batches/verify",
+                "/api/v1/marina/batch-test/reconcile-receipt",
+            ):
+                res = self.engine.verify_batch_receipt(
+                    batch_id=body.get("batch_id", body.get("id")),
+                    receipt_id=body.get("receipt_id"),
+                )
+                return HTTPStatus.OK, res
+            if verb == "POST" and path in (
+                "/api/v1/marina/batch-test/impact",
+                "/api/v1/marina/batch/impact",
+                "/api/v1/marina/batches/impact",
+                "/api/v1/marina/closures/impact",
+            ):
+                res = self.engine.analyze_closure_impact(
+                    raw_queries=body.get("queries", body.get("ship_queries", [])),
+                    baseline_generation_id=body.get(
+                        "baseline_generation_id", body.get("generation_id")
+                    ),
+                    candidate_notices=body.get("notices", body.get("candidate_notices")),
+                    candidate_closure_version=body.get("candidate_closure_version"),
+                    candidate_generation_id=body.get("candidate_generation_id"),
+                    k=int(body.get("k", 5)),
+                )
+                return HTTPStatus.OK, res
+            if verb == "POST" and path in (
+                "/api/v1/marina/closure-versions/compile",
+                "/api/v1/marina/closure-versions",
+                "/api/v1/marina/closures/compile",
+            ):
+                res = self.engine.compile_closure_version(
+                    raw_notices=body.get("notices", []),
+                    base_closure_version=body.get("base_closure_version"),
+                    base_generation_id=body.get("base_generation_id"),
+                    bound_generation_id=body.get("bound_generation_id"),
+                    on_published_target=str(body.get("on_published_target", "new_version")),
+                )
+                return HTTPStatus.OK, res
+            if verb == "POST" and path in (
+                "/api/v1/marina/batch-test/reconcile",
+                "/api/v1/marina/batch/reconcile",
+                "/api/v1/marina/version-reconcile",
+            ):
+                return HTTPStatus.OK, self.engine.reconcile_version_sources()
 
             return HTTPStatus.NOT_FOUND, {"error": "ROUTE_NOT_FOUND", "path": path}
         except MarinaIndexError as exc:

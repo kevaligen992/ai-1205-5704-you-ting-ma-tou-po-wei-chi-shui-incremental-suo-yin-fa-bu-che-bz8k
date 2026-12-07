@@ -7,6 +7,11 @@ from .contracts import (
     TombstoneSnapshot,
 )
 from .service import ShorepowerTombstoneService
+from .tombstone_bitmap import (
+    compile_tombstone_snapshot,
+    evaluate_berth_window,
+    half_open_overlaps,
+)
 
 __all__ = [
     "DredgeClosureNotice",
@@ -14,4 +19,7 @@ __all__ = [
     "ShorepowerTombstoneService",
     "TombstoneEvaluation",
     "TombstoneSnapshot",
+    "compile_tombstone_snapshot",
+    "evaluate_berth_window",
+    "half_open_overlaps",
 ]

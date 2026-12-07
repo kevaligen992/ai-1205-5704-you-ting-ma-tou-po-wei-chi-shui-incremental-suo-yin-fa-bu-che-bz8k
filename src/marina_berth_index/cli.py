@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-from .pipeline import MarinaIndexEngine, run_degraded_workflow, run_demo_workflow
+from .pipeline import MarinaIndexEngine, run_batch_receipt_demo, run_degraded_workflow, run_demo_workflow
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,6 +26,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     deg_p = sub.add_parser("degraded", help="Run degraded edge-case verification workflow")
     deg_p.add_argument("--sample-dir", default=None, help="Directory containing sample JSON datasets")
+
+    batch_demo_p = sub.add_parser(
+        "batch-demo",
+        help="Run pinned batch test -> closure impact -> signed receipt -> tripartite reconciliation demo",
+    )
+    batch_demo_p.add_argument("--sample-dir", default=None, help="Directory containing sample JSON datasets")
 
     pub_p = sub.add_parser("publish", help="Ingest berth deltas and dredge notices into a new generation")
     pub_p.add_argument("--deltas-file", required=True, help="JSON file with berth deltas")
@@ -63,6 +69,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = run_demo_workflow(state_dir=args.state_dir, sample_dir=args.sample_dir)
     elif args.command == "degraded":
         result = run_degraded_workflow(state_dir=args.state_dir, sample_dir=args.sample_dir)
+    elif args.command == "batch-demo":
+        result = run_batch_receipt_demo(state_dir=args.state_dir, sample_dir=args.sample_dir)
     else:
         engine = MarinaIndexEngine(state_dir=args.state_dir, policy_path=args.policy_path)
         if args.command == "publish":
